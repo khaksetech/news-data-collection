@@ -5,7 +5,7 @@ Run it with:  python app.py
 It needs Python 3.9 or newer and nothing else (no pip install).
 It opens a page in your browser. The page and your data stay on this computer.
 """
-import base64
+import hashlib
 import hmac
 import json
 import os
@@ -29,6 +29,21 @@ PORT = int(os.environ.get("HUB_PORT", "8777"))
 ONLINE = bool(os.environ.get("PORT"))
 USER = os.environ.get("HUB_USER", "admin")
 PASSWORD = os.environ.get("HUB_PASSWORD", "")
+LOCKED = ONLINE or bool(PASSWORD)  # show the login page
+KEY = hashlib.pbkdf2_hmac("sha256", PASSWORD.encode("utf-8"), b"market-news-hub", 200000) if LOCKED else b""
+STAY = 30 * 86400  # stay signed in for 30 days
+_guess = threading.Lock()
+
+
+def ticket(until):
+    """A signed sign-in ticket. It stops working when the password changes."""
+    text = "%d" % until
+    return text + "." + hmac.new(KEY, (USER + "|" + text).encode("utf-8"), "sha256").hexdigest()
+
+
+def ticket_ok(value):
+    until = value.partition(".")[0]
+    return until.isascii() and until.isdigit() and len(until) < 12 and int(until) > time.time() and hmac.compare_digest(ticket(int(until)).encode(), value.encode("utf-8", "replace"))
 
 
 # ---------------------------------------------------------------- automatic runs
@@ -153,40 +168,60 @@ class Handler(BaseHTTPRequestHandler):
     def log_message(self, *args):
         pass
 
-    def reply(self, body, kind="application/json; charset=utf-8", status=200, name=None):
+    def reply(self, body, kind="application/json; charset=utf-8", status=200, name=None, cache=False):
         if not isinstance(body, bytes):
             body = json.dumps(body, ensure_ascii=False).encode("utf-8")
         self.send_response(status)
         self.send_header("Content-Type", kind)
         self.send_header("Content-Length", str(len(body)))
-        self.send_header("Cache-Control", "no-store")
+        self.send_header("Cache-Control", "max-age=604800" if cache else "no-store")
+        self.send_header("X-Frame-Options", "DENY")
         self.send_header("X-Content-Type-Options", "nosniff")
         if name:
             self.send_header("Content-Disposition", 'attachment; filename="%s"' % name)
         self.end_headers()
         self.wfile.write(body)
 
-    def allowed(self):
-        """True when the visitor may use the app. If not, the answer has already been sent."""
-        if not ONLINE:
-            if self.from_this_computer():
-                return True
-            self.reply({"error": "Not allowed"}, status=403)
-            return False
-        want = base64.b64encode(("%s:%s" % (USER, PASSWORD)).encode("utf-8"))
-        got = (self.headers.get("Authorization") or "").partition(" ")[2].strip().encode("utf-8", "replace")
-        if hmac.compare_digest(want, got):
+    def place_ok(self):
+        if ONLINE or self.from_this_computer():
             return True
-        if got:
-            time.sleep(1)  # makes guessing slow
-        body = b"Please sign in."
-        self.send_response(401)
-        self.send_header("WWW-Authenticate", 'Basic realm="Market News Hub", charset="UTF-8"')
-        self.send_header("Content-Type", "text/plain")
+        self.reply({"error": "Not allowed"}, status=403)
+        return False
+
+    def signed_in(self):
+        if not LOCKED:
+            return True
+        for part in (self.headers.get("Cookie") or "").split(";"):
+            name, _, value = part.strip().partition("=")
+            if name == "hub" and ticket_ok(value):
+                return True
+        return False
+
+    def set_ticket(self, value, seconds):
+        body = b'{"ok": true}'
+        secure = "; Secure" if self.headers.get("X-Forwarded-Proto", "").startswith("https") else ""
+        self.send_response(200)
+        self.send_header("Set-Cookie", "hub=%s; Path=/; HttpOnly; SameSite=Strict; Max-Age=%d%s" % (value, seconds, secure))
+        self.send_header("Content-Type", "application/json")
         self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "no-store")
         self.end_headers()
         self.wfile.write(body)
-        return False
+
+    def login(self, body):
+        def same(a, b):
+            return hmac.compare_digest(str(a).encode("utf-8", "replace"), b.encode("utf-8"))
+        user, password = same(body.get("user"), USER), same(body.get("password"), PASSWORD)
+        if user and password:
+            return self.set_ticket(ticket(int(time.time()) + STAY), STAY)
+        with _guess:  # wrong answers wait in line, so guessing many passwords is very slow
+            time.sleep(1)
+        self.reply({"error": "Wrong user name or password."}, status=401)
+
+    def file(self, name, kind, cache=False):
+        with open(os.path.join(HERE, name), "rb") as fh:
+            data = fh.read()
+        self.reply(data, kind, cache=cache)
 
     def from_this_computer(self):
         # Other websites open in the browser must not be able to use this app.
@@ -194,18 +229,24 @@ class Handler(BaseHTTPRequestHandler):
         return host in ("127.0.0.1", "localhost")
 
     def do_GET(self):
-        if not self.allowed():
+        if not self.place_ok():
             return
         url = urlparse(self.path)
         f = read_filters(parse_qs(url.query))
         try:
-            if url.path == "/":
-                with open(os.path.join(HERE, "page.html"), "rb") as fh:
-                    return self.reply(fh.read(), "text/html; charset=utf-8")
             if url.path == "/api/ping":
                 return self.reply({"app": "market-news-hub"})
+            if url.path == "/montserrat.woff2":
+                return self.file("montserrat.woff2", "font/woff2", cache=True)
+            if url.path == "/":
+                return self.file("page.html" if self.signed_in() else "login.html", "text/html; charset=utf-8")
+            if not self.signed_in():
+                return self.reply({"error": "Please sign in."}, status=401)
+            if url.path == "/api/overview":
+                return self.reply(store.overview(f))
             if url.path == "/api/state":
                 state = store.state(f)
+                state["locked"] = LOCKED
                 state["running"] = collector.progress()
                 state["types"] = [t[0] for t in tagger.TYPES] + ["Other"]
                 return self.reply(state)
@@ -226,16 +267,25 @@ class Handler(BaseHTTPRequestHandler):
             self.reply({"error": "%s: %s" % (type(err).__name__, err)}, status=500)
 
     def do_POST(self):
-        if not self.allowed():
+        if not self.place_ok():
             return
         if self.headers.get("X-Hub") != "1":  # other websites cannot send this header
             return self.reply({"error": "Not allowed"}, status=403)
-        action = ACTIONS.get(urlparse(self.path).path)
-        if not action:
-            return self.reply({"error": "Not found"}, status=404)
+        path = urlparse(self.path).path
+        action = ACTIONS.get(path)
         try:
-            size = min(int(self.headers.get("Content-Length") or 0), 100000)
+            size = max(0, min(int(self.headers.get("Content-Length") or 0), 100000))
             body = json.loads(self.rfile.read(size) or b"{}")
+            if not isinstance(body, dict):
+                raise ValueError("Wrong request")
+            if path == "/api/login" and LOCKED:
+                return self.login(body)
+            if not self.signed_in():
+                return self.reply({"error": "Please sign in."}, status=401)
+            if path == "/api/logout":
+                return self.set_ticket("", 0)
+            if not action:
+                return self.reply({"error": "Not found"}, status=404)
             action(body)
             self.reply({"ok": True})
         except ValueError as err:

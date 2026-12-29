@@ -7,7 +7,7 @@ import sqlite3
 import threading
 import time
 from contextlib import contextmanager
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 import defaults
 import tagger
@@ -224,6 +224,29 @@ def prices():
 def history():
     with db() as con:
         return [dict(r) for r in con.execute("SELECT * FROM history ORDER BY day")]
+
+
+LEAD = {"": "BTC", "Crypto": "BTC", "Stock": "S&P 500", "Commodity": "Gold", "Macro": "US Dollar"}
+
+
+def overview(f):
+    """The price line, the mood and the number of news per day for the chosen market or asset."""
+    have = {p["asset"]: p for p in prices()}
+    same_group = [a for a, p in have.items() if not f["group"] or p["group"] == f["group"]]
+    pick = next((a for a in [f["asset"], LEAD.get(f["group"])] + same_group if a in have), None)
+    today = datetime.now().replace(hour=0, minute=0, second=0, microsecond=0)
+    days = [today - timedelta(days=n) for n in range(6, -1, -1)]
+    count = {d.strftime("%Y-%m-%d"): [0, 0] for d in days}
+    where, args = _where(dict(f, hours=0, type="", priority="", q=""))
+    with db() as con:
+        line = [r["close"] for r in con.execute(
+            "SELECT close FROM (SELECT day, close FROM history WHERE asset=? ORDER BY day DESC LIMIT 30) ORDER BY day", (pick,))] if pick else []
+        for r in con.execute("SELECT n.published, n.priority FROM news n WHERE n.published>=? AND " + where, [int(days[0].timestamp())] + args):
+            c = count.get(datetime.fromtimestamp(r["published"]).strftime("%Y-%m-%d"))
+            if c:
+                c[0] += 1
+                c[1] += r["priority"] == "High"
+    return {"price": have.get(pick), "line": line, "mood": mood(), "days": [{"day": d, "all": c[0], "high": c[1]} for d, c in count.items()]}
 
 
 def calendar():

@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sign in - Market News Hub</title>
+<style>
+@font-face{font-family:Montserrat;src:url(/montserrat.woff2) format("woff2");font-weight:100 900;font-display:swap}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:32px 20px;color:#2b2f38;
+ background:linear-gradient(135deg,#dde5ec,#c7d3d8 45%,#dfe5ed) fixed;font:16px/1.5 Montserrat,"Noto Sans Khmer",system-ui,sans-serif}
+main{width:100%;max-width:400px}
+form{position:relative;background:linear-gradient(145deg,#fff,#eef0f4);border-radius:44px;padding:44px 40px 74px;
+ box-shadow:16px 16px 40px rgba(120,138,156,.38),-12px -12px 32px rgba(255,255,255,.75)}
+.brand{margin:0 0 4px;font-size:14px;font-weight:600;color:#0a7a4f}
+h1{margin:0 0 26px;font-size:28px;font-weight:500;letter-spacing:-.01em}
+label{display:block;font-size:13px;font-weight:500;color:#5b6270;margin-top:20px}
+.field{display:flex;align-items:center;border-bottom:1.5px solid #8b919d}
+.field:focus-within{border-color:#045f40;box-shadow:0 1.5px 0 #045f40}
+input{flex:1;min-width:0;border:0;background:none;outline:0;font:inherit;font-size:17px;color:inherit;padding:8px 0}
+.field svg{width:22px;height:22px;fill:none;stroke:#5b6270;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none;display:block}
+.eye{border:0;background:none;padding:10px;margin:-4px -10px -4px 0;cursor:pointer;border-radius:12px}
+.eye[aria-pressed=true] svg{stroke:#045f40}
+details{margin-top:22px;font-size:14px;color:#4d5461}
+summary{cursor:pointer;text-decoration:underline;text-underline-offset:3px;list-style:none;width:max-content}
+summary::-webkit-details-marker{display:none}
+details p{margin:8px 0 0}
+#error{margin:18px 0 0;font-size:14px;font-weight:600;color:#b3261e}
+#error:empty{display:none}
+.go{position:absolute;left:50%;bottom:-29px;transform:translateX(-50%);width:230px;height:58px;border:0;border-radius:29px;cursor:pointer;
+ background:linear-gradient(100deg,#0c8658,#045f40);color:#fff;font:600 17px Montserrat,system-ui,sans-serif;box-shadow:0 12px 24px rgba(6,110,72,.32)}
+.go:hover{filter:brightness(1.08)}
+.go:active{box-shadow:0 4px 10px rgba(6,110,72,.35)}
+.go:disabled{opacity:.7;cursor:default}
+:focus-visible{outline:3px solid #3fbf8c;outline-offset:3px}
+input:focus-visible{outline:0}
+@media (max-width:420px){form{padding:36px 28px 66px;border-radius:36px}}
+</style>
+</head>
+<body>
+<main>
+<form id="form">
+ <p class="brand">Market News Hub</p>
+ <h1>Login</h1>
+ <label for="user">User name</label>
+ <div class="field"><input id="user" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+  <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c1-4 4-6 8-6s7 2 8 6"/></svg></div>
+ <label for="password">Password</label>
+ <div class="field"><input id="password" name="password" type="password" autocomplete="current-password" required>
+  <button class="eye" type="button" id="eye" aria-label="Show password" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
+ <details><summary>Forgot password?</summary><p>Open your hosting settings (Render: Environment) and change <b>HUB_PASSWORD</b>. The user name is <b>admin</b> unless you changed it.</p></details>
+ <p id="error" role="alert"></p>
+ <button class="go" id="go">Sign in</button>
+</form>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+$('eye').onclick = () => {
+  const show = $('password').type === 'password';
+  $('password').type = show ? 'text' : 'password';
+  $('eye').setAttribute('aria-pressed', show);
+};
+$('form').onsubmit = async e => {
+  e.preventDefault();
+  $('go').disabled = true; $('go').textContent = 'Signing in…'; $('error').textContent = '';
+  try {
+    const r = await fetch('/api/login', {method: 'POST', headers: {'X-Hub': '1', 'Content-Type': 'application/json'},
+      body: JSON.stringify({user: $('user').value.trim(), password: $('password').value})});
+    if (r.ok) return location.replace('/');
+    $('error').textContent = (await r.json()).error;
+    $('password').select();
+  } catch (err) { $('error').textContent = 'Cannot reach the website. Try again in a minute.'; }
+  $('go').disabled = false; $('go').textContent = 'Sign in';
+};
+</script>
+</body>
+</html>

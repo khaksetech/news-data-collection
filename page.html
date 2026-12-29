@@ -5,115 +5,176 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Market News Hub</title>
 <style>
-:root{color-scheme:light dark;
- --bg:#f3f5f4;--card:#fff;--ink:#15211f;--soft:#5a6865;--line:#d9dfdd;--hover:#e9eeec;
- --brand:#12544a;--on-brand:#fff;--up:#0c7a4b;--down:#b3322b;--high:#a63a12;--high-bg:#fbe6dc;--mid-bg:#e9eeec;
- --crypto:#8a5a00;--stock:#1f57a8;--commodity:#7a4a1d;--macro:#5b3f94}
-@media (prefers-color-scheme:dark){:root{
- --bg:#0f1615;--card:#172120;--ink:#e6edeb;--soft:#9aaba7;--line:#2a3836;--hover:#1f2c2a;
- --brand:#6fc9b6;--on-brand:#0b1f1b;--up:#5fd19b;--down:#f08a80;--high:#ffb190;--high-bg:#46281b;--mid-bg:#24312f;
- --crypto:#e9b95a;--stock:#8db9f5;--commodity:#dda877;--macro:#c0a8f2}}
+@font-face{font-family:Montserrat;src:url(/montserrat.woff2) format("woff2");font-weight:100 900;font-display:swap}
+:root{color-scheme:light;
+ --ink:#262a33;--soft:#5b6270;--line:#dfe3e9;--accent:#0a7a4f;--accent1:#0c8658;--accent2:#045f40;
+ --grad:linear-gradient(100deg,var(--accent1),var(--accent2));--card:linear-gradient(145deg,#fff,#f0f2f6);
+ --up:#0b7a4b;--down:#b3261e;
+ --raise:10px 10px 26px rgba(120,138,156,.30),-8px -8px 22px rgba(255,255,255,.75);
+ --raise-s:4px 5px 12px rgba(120,138,156,.30),-3px -3px 9px rgba(255,255,255,.85)}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Khmer",sans-serif}
+body{margin:0;min-height:100vh;color:var(--ink);background:linear-gradient(135deg,#dde5ec,#c9d5da 45%,#dfe5ed) fixed;
+ font:15px/1.5 Montserrat,"Noto Sans Khmer",system-ui,sans-serif;font-variant-numeric:tabular-nums}
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer}
-:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
-.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
-header{background:var(--card);border-bottom:1px solid var(--line)}
-header .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding-top:14px;padding-bottom:0}
-h1{font-size:19px;margin:0;letter-spacing:-.01em}
-#when{color:var(--soft);font-size:13.5px;flex:1;min-width:200px}
-.btn{border:1px solid var(--line);background:var(--card);border-radius:7px;padding:7px 14px;font-weight:550;white-space:nowrap}
-.btn:hover{background:var(--hover)}
-.btn.main{background:var(--brand);border-color:var(--brand);color:var(--on-brand)}
-.btn.main:hover{filter:brightness(1.1)}
-.btn:disabled{opacity:.6;cursor:default}
-nav{display:flex;gap:22px;width:100%;overflow-x:auto}
-nav button{background:none;border:0;border-bottom:3px solid transparent;padding:9px 0;color:var(--soft);font-weight:550;white-space:nowrap}
-nav button[aria-selected=true]{color:var(--ink);border-color:var(--brand)}
-main.wrap{padding-top:20px;padding-bottom:60px}
-.news{display:grid;grid-template-columns:236px minmax(0,1fr);gap:24px;align-items:start}
-aside{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}
-aside h2{font-size:13px;margin:14px 0 3px;padding:0 10px}
-aside button{display:flex;justify-content:space-between;gap:8px;width:100%;border:0;background:none;text-align:left;padding:4px 10px;border-radius:6px}
-aside button:hover{background:var(--hover)}
-aside button[aria-pressed=true]{background:var(--brand);color:var(--on-brand)}
+b{font-weight:600}
+:focus-visible{outline:3px solid #3fbf8c;outline-offset:2px}
+.wrap{max-width:1280px;margin:0 auto;padding:0 28px}
+.card,.table,form,.list,aside{background:var(--card);border-radius:28px;box-shadow:var(--raise)}
+svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+header .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:18px 28px;padding-top:28px;padding-bottom:26px}
+.name{flex:1 1 260px}
+h1{font-size:25px;font-weight:600;margin:0;letter-spacing:-.02em}
+#when{color:#4d5461;font-size:14px}
+nav{display:flex;gap:14px}
+nav button{width:88px;height:80px;border-radius:24px;border:1.5px solid #96a0ab;background:none;color:#4d5461;font-size:12.5px;font-weight:500;
+ display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+nav button svg{width:24px;height:24px}
+nav button:hover{background:rgba(255,255,255,.45)}
+nav button[aria-selected=true]{background:var(--card);border-color:transparent;box-shadow:var(--raise);color:var(--accent);font-weight:600}
+.acts{display:flex;gap:12px;align-items:center}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:46px;border:0;background:var(--card);border-radius:23px;padding:0 20px;font-weight:500;white-space:nowrap;box-shadow:var(--raise-s)}
+.btn svg{color:var(--accent)}
+.btn:hover{background:#fff}
+.btn:active{box-shadow:inset 2px 3px 7px rgba(120,138,156,.35)}
+.btn.main{background:var(--grad);color:#fff;font-weight:600;box-shadow:0 8px 18px rgba(6,110,72,.28)}
+.btn.main svg{color:#fff}
+.btn.main:hover{filter:brightness(1.08)}
+.btn:disabled{opacity:.7;cursor:default}
+
+main.wrap{padding-bottom:70px}
+.news{display:grid;grid-template-columns:250px minmax(0,1fr);gap:28px;align-items:start}
+aside{position:sticky;top:20px;max-height:calc(100vh - 40px);overflow:auto;padding:16px 14px 20px;scrollbar-width:thin}
+aside h2{font-size:14px;font-weight:600;margin:18px 0 4px;padding:0 14px}
+aside button{display:flex;justify-content:space-between;gap:8px;width:100%;border:0;background:none;text-align:left;padding:6px 14px;border-radius:16px;font-size:14px}
+aside button:hover{background:#e6eaf0}
+aside button[aria-pressed=true]{background:var(--grad);color:#fff;font-weight:600;box-shadow:0 5px 12px rgba(6,110,72,.25)}
 aside button span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-aside b{font-weight:400;opacity:.7;font-variant-numeric:tabular-nums}
-aside .none{opacity:.5}
-.bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
-.bar select,.bar input,form input,form select{border:1px solid var(--line);background:var(--card);border-radius:7px;padding:7px 10px;min-width:0}
-.bar input{flex:1 1 170px}
-.bar select{max-width:100%}
-.export{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;margin-bottom:14px}
-.export p{margin:0;flex:1 1 220px}
-.export small{display:block;color:var(--soft)}
-.list{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}
-.item{padding:12px 16px;border-top:1px solid var(--line)}
+aside b{font-weight:500;color:var(--soft)}
+aside button[aria-pressed=true] b{color:#fff}
+aside .none:not([aria-pressed=true]) span{color:#6b7280}
+
+.tiles{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:24px;margin-bottom:26px}
+.tile{padding:20px 24px;min-height:176px;min-width:0;display:flex;flex-direction:column}
+.tile h3{margin:0;font-size:13.5px;font-weight:500;color:var(--soft)}
+.big{font-size:23px;font-weight:700;letter-spacing:-.02em}
+.tile small{font-size:12.5px;color:var(--soft)}
+.tile small.up{color:var(--up);font-weight:600}.tile small.down{color:var(--down);font-weight:600}
+.tile svg.line{width:100%;height:62px;margin-top:auto;overflow:visible}
+.ring{display:flex;align-items:center;gap:16px;margin:auto 0}
+.ring svg{width:112px;height:112px;flex:none;filter:drop-shadow(3px 4px 6px rgba(120,138,156,.3))}
+.bars{display:flex;gap:9px;align-items:flex-end;margin-top:auto;height:92px}
+.bars div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;font-size:11.5px;color:var(--soft);gap:4px}
+.bars i{display:flex;flex-direction:column;justify-content:flex-end;width:100%;max-width:20px;background:#b9c0ca;border-radius:7px;overflow:hidden}
+.bars u{display:block;background:linear-gradient(#0c8658,#045f40)}
+.key{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;background:#b9c0ca}
+.key.accent{background:var(--grad)}.key+span+.key{margin-left:12px}
+
+.time{padding:20px 30px 16px;margin-bottom:22px}
+.steps{display:flex;position:relative}
+.steps::before{content:"";position:absolute;left:10%;right:10%;top:10px;height:5px;border-radius:3px;background:var(--grad)}
+.steps label{flex:1;display:flex;flex-direction:column;align-items:center;gap:9px;position:relative;cursor:pointer;font-weight:500}
+.steps input{appearance:none;width:25px;height:25px;margin:0;border-radius:50%;cursor:pointer;background:radial-gradient(circle,var(--accent) 0 5px,#fff 5.5px);box-shadow:var(--raise-s)}
+.steps span{padding:5px 14px;border-radius:12px;background:#fff;box-shadow:var(--raise-s);font-size:13px;text-align:center}
+.steps input:checked+span{background:var(--grad);color:#fff;font-weight:600}
+
+.bar{display:flex;flex-wrap:wrap;gap:14px;margin-bottom:22px}
+select,.bar input{min-height:46px;border:0;border-radius:23px;box-shadow:var(--raise-s);min-width:0;max-width:100%}
+select{appearance:none;padding:0 42px 0 20px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1h10L6 7z' fill='%23555b67' stroke='%23555b67' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 18px center,var(--card)}
+.bar input{flex:1 1 200px;padding:0 20px;background:var(--card)}
+::placeholder{color:#6b7280;opacity:1}
+
+.export{padding:18px 24px;display:flex;flex-wrap:wrap;gap:12px 14px;align-items:center;margin-bottom:26px}
+.export p{margin:0;flex:1 1 230px}
+.export p b{font-size:17px}
+.export small{display:block;color:var(--soft);font-size:13px}
+.list{padding:8px 28px}
+.item{padding:18px 0;border-top:1px solid var(--line)}
 .item:first-child{border-top:0}
-.item a{color:inherit;text-decoration:none;font-weight:600;font-size:16px;line-height:1.4;overflow-wrap:anywhere}
-.item a:hover{text-decoration:underline}
-.item p{margin:3px 0 0;color:var(--soft);font-size:14px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}
-.info{color:var(--soft);font-size:13px;margin-bottom:2px}
-.tags{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:6px;font-size:13px}
-.tags button{border:0;background:none;padding:0;font-weight:600}
-.tags button:hover{text-decoration:underline}
-.tags .maybe{font-weight:400;opacity:.85}
-.Crypto{color:var(--crypto)}.Stock{color:var(--stock)}.Commodity{color:var(--commodity)}.Macro{color:var(--macro)}
-.pill{border-radius:4px;padding:1px 7px;background:var(--mid-bg);color:var(--ink)}
-.pill.High{background:var(--high-bg);color:var(--high);font-weight:600}
-.empty{padding:36px 20px;text-align:center;color:var(--soft)}
-.more{display:block;margin:14px auto 0}
-.table{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow-x:auto;margin-bottom:20px}
+.item a{color:inherit;text-decoration:none;font-weight:600;font-size:16px;line-height:1.45;overflow-wrap:anywhere}
+.item a:hover{color:var(--accent)}
+.item p{margin:4px 0 0;color:var(--soft);font-size:14px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}
+.info{color:var(--soft);font-size:13px}
+.item>.info{margin-bottom:6px}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:11px;font-size:13px;align-items:center}
+.tags button{border:0;background:#fff;color:var(--accent);padding:3px 13px;border-radius:14px;font-weight:600;box-shadow:2px 2px 6px rgba(120,138,156,.32)}
+.tags button:hover{background:var(--grad);color:#fff}
+.tags .maybe{font-weight:500;color:var(--soft)}
+.pill{display:inline-block;border-radius:12px;padding:2px 11px;margin-right:4px;background:#e3e7ed;color:#414753;font-size:12.5px;font-weight:500}
+.pill.High{background:var(--grad);color:#fff;font-weight:600}
+.empty{padding:40px 20px;text-align:center;color:var(--soft)}
+.more{display:flex;margin:26px auto 0}
+
+.table{overflow-x:auto;margin-bottom:30px;padding:10px 0}
 table{border-collapse:collapse;width:100%;font-size:14.5px}
-th,td{padding:8px 14px;text-align:left;border-top:1px solid var(--line);vertical-align:top}
-thead th{border-top:0;font-size:13px;color:var(--soft);white-space:nowrap;font-weight:600}
-.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+th,td{padding:10px 24px;text-align:left;border-top:1px solid var(--line);vertical-align:middle}
+thead th,.day+tr td,.day td{border-top:0}
+thead th{font-size:13px;color:var(--soft);white-space:nowrap;font-weight:500}
+.num{text-align:right;white-space:nowrap}
 .up{color:var(--up)}.down{color:var(--down)}
-.past{opacity:.55}
-.day td{background:var(--hover);font-weight:600}
-h2.top{font-size:17px;margin:26px 0 4px}
+.past{color:#6b7280}
+.day td{font-weight:600;font-size:16px;color:var(--accent);padding-top:18px}
+h2.top{font-size:19px;font-weight:600;margin:34px 0 4px}
 h2.top:first-child{margin-top:0}
-.hint{color:var(--soft);margin:0 0 12px;max-width:72ch}
-form{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;align-items:end;margin-bottom:20px}
-label{font-size:13.5px;font-weight:550;display:grid;gap:4px}
-label.check{display:flex;align-items:center;gap:8px;font-weight:400}
-.link{border:0;background:none;color:var(--down);padding:0}
+.hint{color:#4d5461;margin:0 0 16px;max-width:72ch}
+form{padding:26px 28px;display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:22px 26px;align-items:end;margin-bottom:28px}
+form label{font-size:13px;font-weight:500;color:var(--soft);display:grid;gap:6px}
+form input:not([type=checkbox]){width:100%;border:0;border-bottom:1.5px solid #8b919d;background:none;padding:8px 0;font-size:15.5px;color:var(--ink);outline:0}
+form input:not([type=checkbox]):focus{border-color:var(--accent2);box-shadow:0 1.5px 0 var(--accent2)}
+form select{color:var(--ink);font-size:15px;width:100%}
+label.check{display:flex;align-items:center;gap:12px;font-size:14px;font-weight:500;color:var(--ink);cursor:pointer}
+input[type=checkbox]{appearance:none;flex:none;width:54px;height:30px;margin:0;border-radius:15px;cursor:pointer;background:radial-gradient(circle 11px,#fff 10.5px,transparent 11px) -12px 0/100% 100% no-repeat,#8b94a1;box-shadow:inset 1px 2px 5px rgba(40,50,70,.28);transition:background-position .15s}
+input[type=checkbox]:checked{background:radial-gradient(circle 11px,#fff 10.5px,transparent 11px) 12px 0/100% 100% no-repeat,var(--grad)}
+.link{border:0;background:none;color:var(--down);padding:4px 0;font-weight:500}
 .link:hover{text-decoration:underline}
-.bad{color:var(--down)}.good{color:var(--up)}
-#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:8px;max-width:90vw}
+.bad{color:var(--down);font-weight:600}.good{color:var(--up);font-weight:600}
+#toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:#262a33;color:#fff;padding:13px 24px;border-radius:24px;max-width:90vw;box-shadow:0 12px 30px rgba(40,50,70,.35);z-index:5}
 #pick{display:none}
 [hidden]{display:none!important}
-@media (max-width:820px){.wrap{padding:0 14px}.news{display:block}aside{display:none}#pick{display:block}.bar select{flex:1 1 140px}}
+@media (max-width:1080px){.tiles{grid-template-columns:1fr 1fr}.tiles .tile:first-child{grid-column:1/-1}}
+@media (max-width:860px){
+ .wrap{padding:0 16px}header .wrap{padding-top:20px;gap:16px}.news{display:block}aside{display:none}#pick{display:block}.bar select{flex:1 1 140px}
+ nav{width:100%;order:3;gap:10px}nav button{flex:1;width:auto;height:72px;border-radius:20px}
+ .time{padding:18px 8px 14px}.steps span{padding:5px 9px;font-size:12px}.list{padding:4px 20px}th,td{padding:10px 16px}}
+@media (max-width:640px){
+ .tiles{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x proximity;margin:-14px -16px 4px;padding:14px 16px 26px;scrollbar-width:none}
+ .tiles .tile{flex:0 0 80%;scroll-snap-align:center}
+ .bar select{flex:1 1 40%}.bar input{flex:1 1 100%}.export .btn{flex:1 1 40%;padding:0 12px}.steps span{white-space:nowrap}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
 <header><div class="wrap">
- <h1>Market News Hub</h1><div id="when" role="status">Loading…</div>
- <button class="btn main" id="collect">Collect now</button>
- <nav role="tablist">
-  <button role="tab" data-tab="news" aria-selected="true">News</button>
-  <button role="tab" data-tab="prices" aria-selected="false">Prices</button>
-  <button role="tab" data-tab="calendar" aria-selected="false">Economic calendar</button>
-  <button role="tab" data-tab="setup" aria-selected="false">Sources and assets</button>
+ <div class="name"><h1>Market News Hub</h1><div id="when" role="status">Loading…</div></div>
+ <nav role="tablist" aria-label="Pages">
+  <button role="tab" data-tab="news" aria-selected="true"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5M5.5 9.5V20h4.5v-6h4v6h4.5V9.5"/></svg>News</button>
+  <button role="tab" data-tab="prices" aria-selected="false"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l5.5-6 4 3.5L21 6m0 0h-5m5 0v5"/></svg>Prices</button>
+  <button role="tab" data-tab="calendar" aria-selected="false"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4m8-4v4M8 14h.01M12 14h.01M16 14h.01"/></svg>Calendar</button>
+  <button role="tab" data-tab="setup" aria-selected="false"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9m5 0h2M4 17h2m5 0h9"/><circle cx="15.5" cy="7" r="2.5"/><circle cx="8.5" cy="17" r="2.5"/></svg>Settings</button>
  </nav>
+ <div class="acts"><button class="btn main" id="collect">Collect now</button><button class="btn" id="out" hidden>Sign out</button></div>
 </div></header>
 <main class="wrap">
 
 <section id="news" class="news">
  <aside id="side" aria-label="Choose a market or asset"></aside>
  <div>
+  <div class="tiles" id="tiles"></div>
+  <div class="card time"><div class="steps" id="hours" role="radiogroup" aria-label="Time">
+   <label><input type="radio" name="hours" value="24"><span>1 day</span></label><label><input type="radio" name="hours" value="72"><span>3 days</span></label><label><input type="radio" name="hours" value="168"><span>7 days</span></label><label><input type="radio" name="hours" value="720"><span>30 days</span></label><label><input type="radio" name="hours" value="0"><span>All</span></label>
+  </div></div>
   <div class="bar">
    <select id="pick" aria-label="Market or asset"></select>
-   <select id="hours" aria-label="Time"><option value="24">Last 24 hours</option><option value="72">Last 3 days</option><option value="168">Last 7 days</option><option value="720">Last 30 days</option><option value="0">All saved news</option></select>
    <select id="priority" aria-label="Priority"><option value="">All priorities</option><option value="High">High only</option><option value="High|Medium">High and medium</option></select>
    <select id="type" aria-label="News type"><option value="">All news types</option></select>
    <input id="q" type="search" placeholder="Search headlines" aria-label="Search headlines">
   </div>
-  <div class="export">
+  <div class="card export">
    <p><b id="what"></b><small>The file has the same filters you see here, plus prices and the calendar.</small></p>
-   <button class="btn main" data-export="xlsx">Export Excel</button>
-   <button class="btn" data-export="md" title="A text file that AI chats read easily">Export AI text</button>
+   <button class="btn main" data-export="xlsx"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m-4.5-4.5L12 15l4.5-4.5M4 19h16"/></svg>Export Excel</button>
+   <button class="btn" data-export="md" title="A text file that AI chats read easily"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m-4.5-4.5L12 15l4.5-4.5M4 19h16"/></svg>Export AI text</button>
    <button class="btn" data-export="csv">CSV</button>
    <button class="btn" data-export="json">JSON</button>
   </div>
@@ -146,12 +207,14 @@ let state = null, rows = [], total = 0, tab = 'news', lastRun = null, ask = 0;
 const params = extra => new URLSearchParams(Object.assign({}, f, extra)).toString();
 async function get(url) {
   const r = await fetch(url), j = await r.json();
+  if (r.status === 401) location.reload();
   if (!r.ok) throw new Error(j.error);
   return j;
 }
 async function post(url, body = {}) {
   const r = await fetch(url, {method: 'POST', headers: {'X-Hub': '1', 'Content-Type': 'application/json'}, body: JSON.stringify(body)});
   const j = await r.json();
+  if (r.status === 401) location.reload();
   if (!r.ok) throw new Error(j.error);
 }
 let toastTimer;
@@ -171,6 +234,7 @@ async function refresh() {
   $('#when').textContent = run.running ? 'Getting the latest news and prices…'
     : state.last_run ? `Updated ${ago(state.last_run)}. ${state.saved.toLocaleString()} news saved.` + (bad ? ` ${bad} source${bad > 1 ? 's' : ''} had a problem.` : '')
     : 'No data yet. Press Collect now.';
+  $('#out').hidden = !state.locked;
   drawSide();
   if (lastRun !== state.last_run) { lastRun = state.last_run; show(tab); }
 }
@@ -178,7 +242,7 @@ async function refresh() {
 function select(group, asset) { f.group = group; f.asset = asset; changed(); }
 function changed() {
   try { localStorage.setItem('filters', JSON.stringify(f)); } catch (e) {}
-  refresh(); loadNews();
+  refresh(); loadNews(); loadTiles();
 }
 
 function drawSide() {
@@ -188,7 +252,7 @@ function drawSide() {
   const kids = [row('', '', 'All news', state.groups[''] || 0)];
   const options = [el('option', {value: '|'}, 'All news')];
   for (const [g, name] of Object.entries(GROUPS)) {
-    kids.push(el('h2', {className: g}, name), row(g, '', 'All ' + name.toLowerCase(), state.groups[g] || 0));
+    kids.push(el('h2', {}, name), row(g, '', 'All ' + name.toLowerCase(), state.groups[g] || 0));
     const box = el('optgroup', {label: name}, el('option', {value: g + '|'}, 'All ' + name.toLowerCase()));
     for (const a of state.assets.filter(a => a.group === g)) {
       const label = a.fixed ? a.label : a.label === a.name || a.label.startsWith(a.name) ? a.label : `${a.name} · ${a.label}`;
@@ -203,6 +267,40 @@ function drawSide() {
   if (document.activeElement !== pick) { pick.replaceChildren(...options); pick.value = f.group + '|' + f.asset; }
   const type = $('#type');
   if (type.options.length === 1) { type.append(...state.types.map(t => el('option', {value: t}, t))); type.value = f.type; }
+}
+
+// The three cards: price line, crypto mood, news per day. Only numbers go into the drawings.
+const draw = code => { const t = document.createElement('template'); t.innerHTML = code; return t.content.firstChild; };
+async function loadTiles() {
+  let d; const mine = f.group + '|' + f.asset;
+  try { d = await get('/api/overview?' + params()); } catch (e) { return; }
+  if (mine !== f.group + '|' + f.asset) return;
+  const box = [], p = d.price;
+  if (p) {
+    const v = d.line, lo = Math.min(...v), hi = Math.max(...v), up = p.month > 0;
+    const pts = v.map((n, i) => [i / Math.max(1, v.length - 1) * 300, hi === lo ? 30 : 56 - (n - lo) / (hi - lo) * 50]);
+    const last = pts[pts.length - 1];
+    box.push(el('div', {className: 'card tile'}, el('h3', {}, `${p.asset}, last 30 days`), el('div', {className: 'big'}, price(p.price)),
+      p.month === null ? '' : el('small', {className: up ? 'up' : p.month < 0 ? 'down' : ''}, `${up ? '▲' : p.month < 0 ? '▼' : ''} ${Math.abs(p.month).toFixed(2)}%`),
+      v.length > 1 ? draw(`<svg class="line" viewBox="0 0 300 62" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="g"><stop stop-color="#2cc389"/><stop offset="1" stop-color="#045f40"/></linearGradient></defs>
+        <polyline points="${pts.map(q => q.map(n => n.toFixed(1)).join()).join(' ')}" fill="none" stroke="url(#g)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
+        <path d="M${last[0]} ${last[1].toFixed(1)}h.01" stroke="#045f40" stroke-width="11" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>`) : ''));
+  }
+  if (d.mood) {
+    const m = Math.max(0, Math.min(100, Number(d.mood.value)));
+    box.push(el('div', {className: 'card tile'}, el('h3', {}, 'Crypto Fear & Greed'), el('div', {className: 'ring'},
+      draw(`<svg viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="h" x2="0" y2="1"><stop stop-color="#2cc389"/><stop offset="1" stop-color="#045f40"/></linearGradient></defs><circle cx="60" cy="60" r="52" fill="none" stroke="#d3d8df" stroke-width="7"/>
+        <circle cx="60" cy="60" r="52" fill="none" stroke="url(#h)" stroke-width="7" stroke-linecap="round" pathLength="100" stroke-dasharray="${m} 100" transform="rotate(-90 60 60)"/><circle cx="60" cy="60" r="39" fill="#fff"/>
+        <text x="60" y="69" text-anchor="middle" font-size="26" font-weight="700" fill="#262a33">${m}</text></svg>`),
+      el('div', {}, el('b', {}, d.mood.label), el('br'), el('small', {}, '0 = fear', el('br'), '100 = greed')))));
+  }
+  const top = Math.max(1, ...d.days.map(x => x.all));
+  if (d.days.some(x => x.all)) box.push(el('div', {className: 'card tile'}, el('h3', {}, 'News per day'),
+    el('small', {}, el('i', {className: 'key accent'}), el('span', {}, 'High priority'), el('i', {className: 'key'}), el('span', {}, 'Other')),
+    el('div', {className: 'bars'}, ...d.days.map(x => { const [y, mo, da] = x.day.split('-').map(Number), date = new Date(y, mo - 1, da);
+      return el('div', {title: `${date.toLocaleDateString([], {month: 'short', day: 'numeric'})}: ${x.all} news, ${x.high} high priority`},
+        el('i', {style: `height:${x.all / top * 68}px`}, el('u', {style: `height:${x.all ? x.high / x.all * 100 : 0}%`})), date.toLocaleDateString([], {weekday: 'short'}).slice(0, 2)); }))));
+  $('#tiles').replaceChildren(...box); $('#tiles').hidden = !box.length;
 }
 
 async function loadNews(add) {
@@ -223,9 +321,9 @@ async function loadNews(add) {
 }
 function item(n) {
   const sure = n.tags.filter(t => t.link !== 'Possible effect'), maybe = n.tags.filter(t => t.link === 'Possible effect');
-  const chip = (t, cls = '') => el('button', {type: 'button', className: t.group + cls, title: t.link, onclick: () => select(t.group, t.asset)}, t.asset);
+  const chip = (t, cls = '') => el('button', {type: 'button', className: cls, title: t.link, onclick: () => select(t.group, t.asset)}, t.asset);
   const tags = el('div', {className: 'tags'}, ...sure.map(t => chip(t)));
-  if (maybe.length) tags.append(el('span', {className: 'info'}, 'May affect:'), ...maybe.map(t => chip(t, ' maybe')));
+  if (maybe.length) tags.append(el('span', {className: 'info'}, 'May affect:'), ...maybe.map(t => chip(t, 'maybe')));
   return el('article', {className: 'item'},
     el('div', {className: 'info'}, el('span', {className: 'pill ' + n.priority}, n.type), ` ${n.source} · ${n.time_known ? ago(n.published) : 'time not given'}`),
     el('a', {href: /^https?:/i.test(n.link) ? n.link : '#', target: '_blank', rel: 'noopener noreferrer'}, n.title),
@@ -251,7 +349,6 @@ async function loadPrices() {
   }
   box.replaceChildren(
     el('p', {className: 'hint'}, 'Prices are in US dollars. Free prices can be delayed. Gold, silver and oil are futures prices, so they differ a little from spot prices.'),
-    ...(d.mood ? [el('p', {}, 'Crypto Fear & Greed index: ', el('b', {}, `${d.mood.value} (${d.mood.label})`), ' from 0 = extreme fear to 100 = extreme greed')] : []),
     table([['Asset'], ['Price', 'num'], ['1 day', 'num'], ['7 days', 'num'], ['30 days', 'num'], ['Source']], body));
 }
 
@@ -269,7 +366,7 @@ async function loadCalendar() {
   }
   const check = el('input', {type: 'checkbox', checked: allEvents, onchange: e => { allEvents = e.target.checked; loadCalendar(); }});
   box.replaceChildren(el('p', {className: 'hint'}, 'Times are in your local time. The free source gives the forecast and previous number, not the actual result.'),
-    el('label', {className: 'check', style: 'margin-bottom:12px'}, check, 'Show low impact events too'),
+    el('label', {className: 'check', style: 'margin-bottom:20px;width:max-content'}, check, 'Show low impact events too'),
     list.length ? table([['Time'], ['Currency'], ['Impact'], ['Event'], ['Forecast', 'num'], ['Previous', 'num'], ['Often matters for']], body)
       : el('div', {className: 'table empty'}, events.length ? 'No high or medium events in the saved days.' : 'No events yet. Press "Collect now".'));
 }
@@ -303,11 +400,11 @@ function loadSetup() {
   $('#setup').replaceChildren(
     el('h2', {className: 'top'}, 'Automatic collecting'), el('p', {className: 'hint'}, 'This works only while the app is open.'), el('div', {className: 'bar'}, auto),
     el('h2', {className: 'top'}, 'Your assets'), el('p', {className: 'hint'}, 'The app looks for these names and words in every headline.'), asset,
-    table([['Asset'], ['Market'], ['']], state.assets.filter(a => !a.fixed).map(a => el('tr', {}, el('td', {}, el('b', {}, a.name), a.label !== a.name ? ' ' + a.label : ''), el('td', {className: a.group}, GROUPS[a.group]), el('td', {className: 'num'}, remove('Remove', '/api/asset/remove', a.name))))),
+    table([['Asset'], ['Market'], ['']], state.assets.filter(a => !a.fixed).map(a => el('tr', {}, el('td', {}, el('b', {}, a.name), a.label !== a.name ? ' ' + a.label : ''), el('td', {}, GROUPS[a.group]), el('td', {className: 'num'}, remove('Remove', '/api/asset/remove', a.name))))),
     el('h2', {className: 'top'}, 'News sources'), el('p', {className: 'hint'}, 'You can add any website that has an RSS feed. If one source has a problem, the others still work.'), source,
     table([['On'], ['Source'], ['Market'], ['Status'], ['']], state.sources.map(s => el('tr', {},
       el('td', {}, el('input', {type: 'checkbox', checked: s.on, ariaLabel: 'Use ' + s.name, onchange: e => act('/api/source/toggle', {name: s.name, on: e.target.checked})})),
-      el('td', {}, s.name), el('td', {className: s.group}, GROUPS[s.group]), status(s.status), el('td', {className: 'num'}, remove('Remove', '/api/source/remove', s.name))))),
+      el('td', {}, s.name), el('td', {}, GROUPS[s.group]), status(s.status), el('td', {className: 'num'}, remove('Remove', '/api/source/remove', s.name))))),
     el('h2', {className: 'top'}, 'Price and calendar sources'),
     table([['Source'], ['Status']], state.data_sources.length ? state.data_sources.map(s => el('tr', {}, el('td', {}, s.name), status(s))) : [el('tr', {}, el('td', {colSpan: 2, className: 'info'}, 'Not collected yet'))]));
 }
@@ -316,18 +413,21 @@ function show(name) {
   tab = name;
   for (const b of document.querySelectorAll('nav button')) b.ariaSelected = String(b.dataset.tab === name);
   for (const s of ['news', 'prices', 'calendar', 'setup']) $('#' + s).hidden = s !== name;
-  const job = {news: loadNews, prices: loadPrices, calendar: loadCalendar, setup: async () => state && loadSetup()}[name];
+  const job = {news: () => { loadTiles(); return loadNews(); }, prices: loadPrices, calendar: loadCalendar, setup: async () => state && loadSetup()}[name];
   // Do not wipe a form while the person is typing in it.
   if (name === 'setup' && $('#setup form') && $('#setup').contains(document.activeElement)) return;
   job().catch(e => toast(e.message));
 }
 
 for (const b of document.querySelectorAll('nav button')) b.onclick = () => show(b.dataset.tab);
-for (const id of ['hours', 'priority']) { $('#' + id).value = f[id]; }
-for (const id of ['hours', 'priority', 'type']) $('#' + id).onchange = e => { f[id] = e.target.value; changed(); };
+$('#priority').value = f.priority;
+($(`#hours input[value="${Number(f.hours)}"]`) || $('#hours input')).checked = true;
+$('#hours').onchange = e => { f.hours = e.target.value; changed(); };
+for (const id of ['priority', 'type']) $('#' + id).onchange = e => { f[id] = e.target.value; changed(); };
 $('#q').value = f.q;
 let typing; $('#q').oninput = e => { clearTimeout(typing); typing = setTimeout(() => { f.q = e.target.value.trim(); changed(); }, 300); };
 $('#pick').onchange = e => { const [g, a] = e.target.value.split('|'); e.target.blur(); select(g, a); };
+$('#out').onclick = async () => { try { await post('/api/logout'); location.reload(); } catch (e) { toast(e.message); } };
 $('#more').onclick = () => loadNews(true);
 $('#collect').onclick = async () => { try { await post('/api/collect'); setTimeout(refresh, 300); } catch (e) { toast(e.message); } };
 for (const b of document.querySelectorAll('[data-export]')) b.onclick = async () => {
