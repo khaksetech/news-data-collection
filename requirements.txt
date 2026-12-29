@@ -1,0 +1,1 @@
+# Nothing to install. Hosting websites look for this file.
